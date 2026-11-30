@@ -1,0 +1,13 @@
+/* Symbols exported by liblivox_lidar_sdk_shared.so.
+ *
+ * Only the C API (livox_lidar_api.h is extern "C": plain, unmangled names). Every C++ symbol
+ * (mangled, starting with _Z) stays private, in particular the bundled spdlog/fmt: exported,
+ * they interpose with the different spdlog that ROS 2 loads (rcl_logging_spdlog), so the SDK's
+ * logger gets destroyed by foreign code at process exit -> SIGSEGV/SIGBUS on shutdown.
+ */
+{
+  global:
+    [A-Za-z]*;
+  local:
+    *;
+};

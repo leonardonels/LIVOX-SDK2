@@ -34,6 +34,15 @@ target_compile_options(${SDK_LIBRARY_STATIC}
         PRIVATE $<$<CXX_COMPILER_ID:Clang>:-Wno-unknown-pragmas -Wall -Werror -Wno-c++11-long-long>
         )
 
+# Export only the C API from the shared library and keep the bundled spdlog/fmt private, so it
+# can't clash with another spdlog in the same process (e.g. ROS 2): see livox_lidar_sdk.map.
+if(UNIX AND NOT APPLE)
+  set(SDK_EXPORT_MAP "${CMAKE_CURRENT_SOURCE_DIR}/livox_lidar_sdk.map")
+  set_property(TARGET ${SDK_LIBRARY_SHARED} APPEND_STRING
+          PROPERTY LINK_FLAGS " -Wl,--version-script=${SDK_EXPORT_MAP}")
+  set_property(TARGET ${SDK_LIBRARY_SHARED} APPEND PROPERTY LINK_DEPENDS "${SDK_EXPORT_MAP}")
+endif()
+
 target_compile_options(${SDK_LIBRARY_SHARED}
         PRIVATE $<$<CXX_COMPILER_ID:GNU>:-Wall>#-Wno-c++11-long-long>
         PRIVATE $<$<CXX_COMPILER_ID:AppleClang>:-Wno-unknown-pragmas -Wall -Werror -Wno-c++11-long-long>
